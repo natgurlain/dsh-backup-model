@@ -1,0 +1,13 @@
+# The plugin itself needs no install scripts. These belong to DeepSeek Harness,
+# which is installed only for the test against a real one (pnpm test:dsh).
+allowBuilds:
+  '@deepseek-ai/dsh-subprocess-local': true
+  '@google/genai': true
+  esbuild: true
+  koffi: true
+  node-pty: true
+  protobufjs: true
+
+# DSH pre-releases must be installable right after they are published.
+minimumReleaseAgeExclude:
+  - '@deepseek-ai/*'
