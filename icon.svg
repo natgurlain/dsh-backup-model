@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Backup model">
+  <title>Backup model</title>
+  <defs>
+    <linearGradient id="on" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#0ea5e9"/>
+      <stop offset="1" stop-color="#5eead4"/>
+    </linearGradient>
+  </defs>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="14" fill="#0b1220" stroke="#334155" stroke-width="1"/>
+  <rect x="12" y="15" width="17" height="13" rx="3" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="3.5 2.5"/>
+  <path d="M17.5 18.5l6 6M23.5 18.5l-6 6" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+  <rect x="35" y="36" width="17" height="13" rx="3" fill="url(#on)"/>
+  <path d="M39.5 42.5l3 3 5-5.5" fill="none" stroke="#0b1220" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M33 21.5h6a5 5 0 0 1 5 5V31M40.5 28l3.5 3.5 3.5-3.5" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M20.5 33v5a5 5 0 0 0 5 5H30" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 3.5"/>
+</svg>

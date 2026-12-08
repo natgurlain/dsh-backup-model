@@ -1,0 +1,26 @@
+# Backup model for DeepSeek Harness.
+#
+# `dsh plugin add` registers this package's `dsh.bundle` manifest, so the
+# plugin mounts without an extra command-line option.
+#
+# It is OFF until you name a backup. PRIVACY: while the main model can't be
+# reached, the whole conversation is sent to the backup, including the files
+# and command output in it. If the backup is a cloud service, text you meant to
+# keep on your own server leaves it.
+#
+# Name one in your profile's own cordis.patch.yml, not here:
+#
+#   - id: backup-model
+#     config:
+#       backups:
+#         - main: { provider: my-server, model: my-model }
+#           backup: { provider: my-cloud, model: big-model }
+
+- insert:
+    - id: backup-model
+      name: '@natgurlain/dsh-backup-model'
+      config:
+        backups: []
+        patienceSeconds: 15
+        checkSeconds: 30
+        neverFor: [dreaming, session-title]
