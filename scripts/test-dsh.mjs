@@ -32,7 +32,7 @@ const USAGE = 'plugin:dsh-backup-model/usage'
 
 const textOf = (message) => typeof message?.content === 'string' ? message.content : (message?.content ?? []).map((part) => part.text ?? '').join('\n')
 
-/** An OpenAI-style server. `mode`: 'ok', an HTTP status, 'reset' (no answer) or 'cut' (dies after some text). */
+/** An OpenAI-style server. `mode`: 'ok', an HTTP status, 'reset' (no answer) 'cut' (loses the connection after some text) or 'die' (the same, and then the server is gone). */
 class ModelServer {
   mode = 'ok'
   requests = []
@@ -81,8 +81,9 @@ class ModelServer {
       ? { tool_calls: [{ index: 0, id: 'call_1', type: 'function', function: { name: 'subagent', arguments: JSON.stringify({ description: 'Small task', prompt: 'CHILD TASK: say hello' }) } }] }
       : { content: `Answer from ${this.name}.` }
     send({ choices: [{ index: 0, delta: { role: 'assistant', ...delta }, finish_reason: null }] })
-    if (this.mode === 'cut') {
+    if (this.mode === 'cut' || this.mode === 'die') {
       await delay(200)
+      if (this.mode === 'die') return this.down()
       return request.socket.destroy()
     }
     send({ choices: [{ index: 0, delta: {}, finish_reason: asksForSubagent ? 'tool_calls' : 'stop' }], usage: { prompt_tokens: 100, completion_tokens: 7, total_tokens: 107 } })
@@ -274,6 +275,10 @@ try {
     assert.equal(JSON.stringify(home.chats.at(-1)).match(trace)?.[0], undefined, 'something about the switch reached the model')
     ok('nothing about the switch was sent to the main model')
   }
+  const mainIsBack = async () => {
+    await home.up()
+    await waitFor(async () => answerOf(await dsh.turn(await dsh.create(), 'Back?')) === 'Answer from home.', 'the main model')
+  }
   for (const status of [401, 400]) {
     await home.up(status)
     const asked = away.requests.length
@@ -286,10 +291,20 @@ try {
   {
     await home.up('cut')
     const asked = away.requests.length
+    const before = home.chats.length
     const events = await dsh.turn(await dsh.create(), 'Expect a cut')
     assert.equal(away.requests.length, asked)
     assert.deepEqual(switches(events), [])
-    ok('a connection lost in the middle of an answer does not switch')
+    ok(`a connection lost in the middle of an answer does not switch (DSH asked the main model ${home.chats.length - before} times)`)
+  }
+  {
+    await home.up('die')
+    const events = await dsh.turn(await dsh.create(), 'Expect a crash')
+    assert.equal(answerOf(events), 'Answer from away.')
+    const first = events.findIndex((event) => event.type === 'assistant/attempt')
+    assert(first >= 0 && first < events.findIndex((event) => event.type === SWITCH))
+    ok('a server that crashes in the middle of an answer: DSH drops that answer, asks again, and the backup writes a new one')
+    await mainIsBack()
   }
   {
     await home.up(503)
@@ -314,8 +329,7 @@ try {
     ok('a conversation too long for the backup is not sent to it, and the error says so')
   }
   {
-    await home.up()
-    await waitFor(async () => answerOf(await dsh.turn(await dsh.create(), 'Back?')) === 'Answer from home.', 'the main model')
+    await mainIsBack()
     await home.up('reset')
     const events = await dsh.turn(await dsh.create(), 'Expect a reset')
     assert.equal(answerOf(events), 'Answer from away.')
