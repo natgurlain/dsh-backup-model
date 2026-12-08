@@ -119,9 +119,9 @@ Requests that belong to no open chat never use the backup, whatever their purpos
 
 ## Token counts
 
-DSH writes each answer to its log under the model the chat asked for, and a plugin can't change that. So the backup's answers carry your main model's name there, with the backup's true token numbers. [dsh-token-usage](https://github.com/natgurlain/dsh-token-usage) reads those entries: its totals are right, but it counts the backup's tokens, and their cost, under your main model.
+DSH writes each answer to its log under the model the chat asked for, and a plugin can't change that. So the backup's answers carry your main model's name there, with the backup's true token numbers. Anything that reads only those entries counts the backup's tokens, and their cost, under your main model.
 
-The plugin therefore adds its own entry to the log, `plugin:dsh-backup-model/usage`, with the model that really answered and its tokens. Nothing reads it yet.
+The plugin therefore adds its own entry to the log, `plugin:dsh-backup-model/usage`, with the model that really answered and its tokens. [dsh-token-usage](https://github.com/natgurlain/dsh-token-usage) 0.3.3 and later reads it and counts the tokens under the right model.
 
 The checks while the main model is down are not in any chat's log. Each uses a few input tokens and one output token of your main model.
 
