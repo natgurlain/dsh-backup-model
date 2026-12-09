@@ -7,6 +7,7 @@
 **A backup for the model you run yourself.**<br>
 When your model server can't be reached, DeepSeek Harness asks the backup you chose, says so in the chat, and goes back as soon as your own model answers.
 
+[![npm](https://img.shields.io/npm/v/%40natgurlain%2Fdsh-backup-model?label=npm)](https://www.npmjs.com/package/@natgurlain/dsh-backup-model)
 [![CI](https://github.com/natgurlain/dsh-backup-model/actions/workflows/ci.yml/badge.svg)](https://github.com/natgurlain/dsh-backup-model/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![DSH](https://img.shields.io/badge/DSH-0.2.3--alpha.4-success)
@@ -33,13 +34,24 @@ If some models must never leave your server, do not give them a backup. Entries 
 
 ## Quick start
 
-It is not on npm yet, so install it from a checkout. You need Node.js 24.9+ and pnpm.
+In the DeepSeek Harness app, open **Plugins → Add plugin**, enter `@natgurlain/dsh-backup-model` and install. For `dsh web`:
+
+```sh
+dsh plugin --profile web add @natgurlain/dsh-backup-model
+```
+
+<details>
+<summary><b>Install from a checkout</b></summary>
+
+You need Node.js 24.9+ and pnpm.
 
 ```sh
 git clone https://github.com/natgurlain/dsh-backup-model.git && cd dsh-backup-model
 pnpm install && pnpm run build
 dsh plugin --profile web add -w "@natgurlain/dsh-backup-model@link:$PWD"
 ```
+
+</details>
 
 Then name a model and its backup in the profile's own `cordis.patch.yml` (`~/.dsh/profiles/web/cordis.patch.yml`). Both must already work in DSH; use the provider and model ids you see there.
 
@@ -154,6 +166,8 @@ pnpm run test:dsh     # a real DSH with its own home folder and two fake model s
 | <img src="https://github.com/natgurlain/dsh-free-web-search/blob/main/icon.svg?raw=true" width="36" alt=""> | [**dsh-free-web-search**](https://github.com/natgurlain/dsh-free-web-search) | `web_search` without paying for a search API |
 | <img src="https://github.com/natgurlain/dsh-self-context/blob/main/icon.svg?raw=true" width="36" alt=""> | [**dsh-self-context**](https://github.com/natgurlain/dsh-self-context) | The agent keeps a working graph and folds finished steps, so long tasks fit in context |
 | <img src="https://github.com/natgurlain/dsh-prompt-improver/blob/main/icon.svg?raw=true" width="36" alt=""> | [**dsh-prompt-improver**](https://github.com/natgurlain/dsh-prompt-improver) | An Improve button for the composer that knows your project's files |
+| <img src="https://github.com/natgurlain/dsh-code-checker/blob/main/icon.svg?raw=true" width="36" alt=""> | [**dsh-code-checker**](https://github.com/natgurlain/dsh-code-checker) | Shows the agent the type errors and missing imports an edit introduced, right after the edit |
+| <img src="https://github.com/natgurlain/dsh-health-check/blob/main/icon.svg?raw=true" width="36" alt=""> | [**dsh-health-check**](https://github.com/natgurlain/dsh-health-check) | One page showing whether models, plugins, SSH hosts and the browser work |
 
 ## License
 
