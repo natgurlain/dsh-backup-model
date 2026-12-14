@@ -70,7 +70,7 @@ Restart DSH. Its log lists each backup that is on.
 | What happened | What the plugin does |
 |---|---|
 | The server can't be reached: connection refused or reset, unknown host, no route, connect timeout | asks once more after a second, then the backup answers |
-| The server is there but not ready: 502, 503, 504, or a model still loading | keeps asking for `patienceSeconds` (15), then the backup answers |
+| The server is there but not ready: 502, 503, 504, a model still loading, or one it could not start (no free GPU, exited during start) | keeps asking for `patienceSeconds` (15), then the backup answers |
 | The request was refused: bad key, invalid request, unknown model, rate limit (429), quota, conversation too long, content refused | never switches |
 | You pressed stop | never switches |
 | The answer had already started when the connection broke | that answer is never continued by the backup. DSH drops it and asks again, as always; only if the server is gone by then does the backup write a whole new answer |

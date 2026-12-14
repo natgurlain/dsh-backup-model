@@ -11,7 +11,7 @@
 
 import type { LlmFailure } from '@deepseek-ai/dsh-llm'
 
-/** `unreachable`: no connection. `unavailable`: 502, 503, 504, or the model is still loading. */
+/** `unreachable`: no connection. `unavailable`: 502, 503, 504, the model is still loading, or it could not be started. */
 export type Outage = 'unreachable' | 'unavailable'
 
 /** The only failure codes DSH gives to a connection or server problem. Any other code is never an outage. */
@@ -21,6 +21,14 @@ const LOADING = /\bloading (?:the )?model\b|\bmodel\b.{0,40}\b(?:is |still |bein
 const NO_CONNECTION = /\bECONN(?:REFUSED|RESET|ABORTED)\b|\bE(?:HOST|NET)(?:UNREACH|DOWN)\b|\bENOTFOUND\b|\bEAI_[A-Z]+\b|\bEPIPE\b|\bETIMEDOUT\b|\bUND_ERR_(?:CONNECT_TIMEOUT|SOCKET)\b|connect timeout|connection (?:error|refused|reset|closed)|fetch failed|socket hang up|other side closed|network error|getaddrinfo/i
 /** The server took the request and then closed the connection without an answer. */
 const CUT_SHORT = /\bterminated\b|premature close|stream ended (?:before|without)/i
+
+/**
+ * A server that starts models on demand could not start this one. Such a
+ * server may answer 200 at once, to keep the connection open while the model
+ * loads, and report the failure inside the stream: then no status reaches DSH,
+ * only the server's words (hangar's and llama-swap's here).
+ */
+const NOT_STARTED = /\bexited (?:during start|prematurely)\b|\bnot healthy after \d+ ?s\b|\bGPU(?:\(s\)|s)?\b.{0,60}\bnot free\b|\bno free GPU\b|\bcan't fit \S+: |\bis parked \(manual start required\)|\bnot (?:built|downloaded|prepared): hangar setup\b|\bunable to start (?:process|model)\b/i
 
 /** The HTTP status of a failure: as reported, or leading the text ("503 Loading model"). */
 export function statusOf(failure: LlmFailure): number | undefined {
@@ -43,5 +51,5 @@ export function outageOf(failure: LlmFailure): Outage | undefined {
   }
   if (NO_CONNECTION.test(failure.message)) return 'unreachable'
   if (failure.code === 'TRANSPORT' && CUT_SHORT.test(failure.message)) return 'unavailable'
-  return LOADING.test(failure.message) ? 'unavailable' : undefined
+  return LOADING.test(failure.message) || NOT_STARTED.test(failure.message) ? 'unavailable' : undefined
 }

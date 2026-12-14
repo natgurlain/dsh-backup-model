@@ -22,6 +22,13 @@ describe('which failures may use the backup', () => {
     [{ code: 'SERVER', status: 500, message: '500 Model is still loading' }],
     [{ code: 'SERVER', message: 'Loading model' }],
     [{ code: 'TRANSPORT', message: 'terminated' }],
+    // Reported inside a stream that began with 200: no status, as DSH recorded them.
+    [{ code: 'PI_AI_ERROR', message: 'qwen4-35b-a3b exited during start (code 1); see /home/me/hangar/run/qwen4-35b-a3b.log' }],
+    [{ code: 'PI_AI_ERROR', message: "GPU(s) [0] not free: {0: 19454} MiB in use (> 768). Another process holds the card; some engines start in a slow mode if it isn't empty." }],
+    [{ code: 'PI_AI_ERROR', message: 'no free GPU for big (needs 2 card(s) with 24000 MiB); running: nothing' }],
+    [{ code: 'PI_AI_ERROR', message: 'big not healthy after 600s; see /x.log' }],
+    [{ code: 'PI_AI_ERROR', message: "can't fit big: no GPU for it" }],
+    [{ code: 'PI_AI_ERROR', message: 'big is parked (manual start required): run hangar up big' }],
   ])('unavailable: %o', (failure) => {
     expect(outageOf(failure)).toBe('unavailable')
   })
@@ -37,6 +44,8 @@ describe('which failures may use the backup', () => {
     [{ code: 'QUOTA', status: 503, message: 'quota exceeded' }],
     [{ code: 'SERVER', status: 500, message: 'Internal Server Error' }],
     [{ code: 'ABORTED', message: 'fetch failed' }],
+    [{ code: 'PI_AI_ERROR', message: 'Tool call "bash": Unterminated string in JSON at position 908: {"command":"the process exited, no GPU"}' }],
+    [{ code: 'INVALID_REQUEST', status: 400, message: 'model exited during start' }],
     [{ code: 'MISSING_CREDENTIAL', message: 'no key' }],
     // A slow answer is not a missing server.
     [{ code: 'TIMEOUT', message: 'pi-ai stream idle timeout after 300000ms' }],

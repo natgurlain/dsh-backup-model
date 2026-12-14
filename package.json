@@ -1,7 +1,7 @@
 {
   "name": "@natgurlain/dsh-backup-model",
   "description": "A backup model for DeepSeek Harness: when your own model server can't be reached, the model you chose as backup answers, and the chat says so",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "author": "Nat Gurlain",
   "license": "MIT",
   "homepage": "https://github.com/natgurlain/dsh-backup-model#readme",
